@@ -182,6 +182,34 @@ export default function App() {
     ? comments.filter(c => c.fileId === currentPhoto.id)
     : [];
 
+  const totalReactionsCount = Object.values(reactions).reduce((acc, photoReactions) => {
+    return acc + Object.keys(photoReactions).length;
+  }, 0);
+
+  const getLatestActivity = () => {
+    let latest = null;
+    let latestTime = 0;
+
+    comments.forEach(c => {
+      const t = new Date(c.timestamp).getTime();
+      if (t > latestTime) {
+        latestTime = t;
+        latest = {
+          type: "comment",
+          author: c.authorName,
+          detail: c.audioUrl ? "recorded a voice note" : (c.gifUrl ? "posted a GIF" : "wrote a message"),
+          time: c.timestamp
+        };
+      }
+    });
+
+    return latest;
+  };
+  const latestActivity = getLatestActivity();
+
+  const collageImages = sortedImages.slice(0, 3);
+
+
   // Sync URL parameters (gallery, album, active photo link)
   useEffect(() => {
     const url = new URL(window.location);
@@ -721,6 +749,11 @@ export default function App() {
 
   return (
     <div className="app-container">
+      {/* Ambient background decoration blobs */}
+      <div className="ambient-blob blob-1"></div>
+      <div className="ambient-blob blob-2"></div>
+      <div className="ambient-blob blob-3"></div>
+
       {/* HEADER */}
       <header>
         <div className="logo-container" onClick={() => { setRootFolderId(""); setCurrentFolderId(""); }} style={{ cursor: "pointer" }}>
@@ -810,46 +843,137 @@ export default function App() {
       ) : (
         // 3. MAIN GALLERY VIEW
         <div className="animate-fade-in">
-          {/* Action Row */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
-            <div>
-              <h2 style={{ fontSize: "22px", fontWeight: "700", fontFamily: "var(--font-display)" }}>
-                Trip Gallery
-              </h2>
-              <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>
-                Shared with {photos.length} files/folders
-              </p>
-            </div>
-            
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-              {/* Sorting Dropdown */}
-              {images.length > 0 && (
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span style={{ fontSize: "13px", color: "var(--text-secondary)", fontWeight: "600" }}>Sort by:</span>
-                  <select 
-                    value={sortBy} 
-                    onChange={(e) => setSortBy(e.target.value)}
-                    className="input-field" 
-                    style={{ width: "auto", padding: "8px 16px", borderRadius: "20px", background: "rgba(255,255,255,0.05)", border: "1px solid var(--border-muted)", color: "white" }}
-                  >
-                    <option value="name-asc" style={{ background: "var(--bg-main)" }}>Alphabetical (A-Z)</option>
-                    <option value="name-desc" style={{ background: "var(--bg-main)" }}>Alphabetical (Z-A)</option>
-                    <option value="likes-desc" style={{ background: "var(--bg-main)" }}>Popular (Most Likes)</option>
-                    <option value="comments-desc" style={{ background: "var(--bg-main)" }}>Active (Most Comments)</option>
-                  </select>
+          {/* PREMIUM DASHBOARD HERO BANNER */}
+          <div className="dashboard-hero glass-card animate-slide-up">
+            <div className="hero-content">
+              <div className="hero-breadcrumbs">
+                <span onClick={() => { setRootFolderId(""); setCurrentFolderId(""); }} style={{ cursor: "pointer" }}>📁 Gallery</span>
+                {currentFolderId !== rootFolderId && (
+                  <>
+                    <span className="breadcrumb-separator">/</span>
+                    <span className="breadcrumb-active">Sub-Album</span>
+                  </>
+                )}
+              </div>
+              
+              <h1 className="hero-title">
+                {currentFolderId === rootFolderId ? "Family Gallery" : "Shared Sub-Album"}
+              </h1>
+              
+              {/* Stats Grid */}
+              <div className="stats-grid">
+                <div className="stat-card">
+                  <span className="stat-icon">🖼️</span>
+                  <div className="stat-info">
+                    <span className="stat-value">{images.length}</span>
+                    <span className="stat-label">Photos</span>
+                  </div>
+                </div>
+                {subfolders.length > 0 && (
+                  <div className="stat-card">
+                    <span className="stat-icon">📂</span>
+                    <div className="stat-info">
+                      <span className="stat-value">{subfolders.length}</span>
+                      <span className="stat-label">Albums</span>
+                    </div>
+                  </div>
+                )}
+                <div className="stat-card">
+                  <span className="stat-icon">❤️</span>
+                  <div className="stat-info">
+                    <span className="stat-value">{totalReactionsCount}</span>
+                    <span className="stat-label">Reactions</span>
+                  </div>
+                </div>
+                <div className="stat-card">
+                  <span className="stat-icon">💬</span>
+                  <div className="stat-info">
+                    <span className="stat-value">{comments.length}</span>
+                    <span className="stat-label">Comments</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Latest Activity Ticker */}
+              {latestActivity && (
+                <div className="activity-ticker">
+                  <span className="ticker-badge">🔔 Latest Activity</span>
+                  <span className="ticker-text">
+                    <strong>{latestActivity.author}</strong> {latestActivity.detail} in this album
+                  </span>
                 </div>
               )}
 
-              <button className="btn btn-primary" onClick={handleShareGallery}>
-                <Share2 size={16} /> Share via WhatsApp
-              </button>
+              {/* Quick Actions */}
+              <div className="hero-actions">
+                <button 
+                  className="btn btn-primary"
+                  onClick={() => {
+                    if (sortedImages.length > 0) {
+                      setSelectedPhotoId(sortedImages[0].id);
+                      setIsPresentationMode(true);
+                    }
+                  }}
+                  disabled={sortedImages.length === 0}
+                >
+                  <Play size={16} fill="white" /> Play Slideshow
+                </button>
+                
+                <button className="btn btn-secondary" onClick={handleShareGallery}>
+                  <Share2 size={16} /> Share Gallery
+                </button>
+
+                {images.length > 0 && (
+                  <div className="sort-dropdown-container">
+                    <select 
+                      value={sortBy} 
+                      onChange={(e) => setSortBy(e.target.value)}
+                      className="input-field sort-select"
+                    >
+                      <option value="name-asc">Alphabetical (A-Z)</option>
+                      <option value="name-desc">Alphabetical (Z-A)</option>
+                      <option value="likes-desc">Popular (Most Likes)</option>
+                      <option value="comments-desc">Active (Most Comments)</option>
+                    </select>
+                  </div>
+                )}
+              </div>
             </div>
+
+            {/* Cache-Reused Collage */}
+            {collageImages.length > 0 && (
+              <div className="hero-collage-container">
+                <div className="hero-collage">
+                  {collageImages.map((photo, index) => {
+                    const currentRetry = retryCounts[photo.id] || 0;
+                    const imageSrc = customUrls[photo.id] || getBustedUrl(photo.thumbnailLink, currentRetry);
+                    return (
+                      <div key={photo.id} className={`collage-item item-${index}`} onClick={() => setSelectedPhotoId(photo.id)}>
+                        <img 
+                          src={imageSrc} 
+                          alt="" 
+                          loading="lazy"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Photos Grid */}
           {loading ? (
-            <div style={{ padding: "80px", textAlign: "center" }}>
-              <span className="import-subtitle">Retrieving images from Google Drive...</span>
+            <div className="skeleton-grid">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div key={idx} className="skeleton-card">
+                  <div className="skeleton-image shimmer"></div>
+                  <div className="skeleton-meta">
+                    <div className="skeleton-line title shimmer"></div>
+                    <div className="skeleton-line stats shimmer"></div>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : error ? (
             <div className="glass-card" style={{ padding: "40px", textAlign: "center" }}>
