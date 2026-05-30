@@ -289,6 +289,7 @@ header {
   display: flex;
   flex-direction: column;
   z-index: 5;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (min-width: 768px) {
@@ -1429,5 +1430,98 @@ header {
     transform: translateX(100%);
   }
 }
+
+/* ==========================================
+   V2 PENDING DESIGN UPGRADES
+   ========================================== */
+
+/* 1. Cinematic Lightbox Layout & Cinema Mode */
+.lightbox.cinema-mode .lightbox-sidebar {
+  width: 0px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  border-left: none !important;
+  border-top: none !important;
+}
+
+@media (max-width: 767px) {
+  .lightbox.cinema-mode .lightbox-sidebar {
+    height: 0px !important;
+    width: 100% !important;
+  }
+}
+
+.lightbox.cinema-mode .lightbox-main {
+  width: 100vw !important;
+  height: 100vh !important;
+}
+
+.lightbox-main {
+  background: radial-gradient(circle at center, rgba(139, 92, 246, 0.1) 0%, #000000 100%) !important;
+  transition: background 0.5s ease;
+}
+
+.lightbox-sidebar {
+  background: rgba(12, 10, 28, 0.45) !important;
+  backdrop-filter: blur(25px) !important;
+  -webkit-backdrop-filter: blur(25px) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.comment-input-area {
+  border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+/* 2. Bouncy Reactions Emoji Panel */
+.reaction-emoji-btn {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.reaction-emoji-btn:hover {
+  transform: scale(1.45) translateY(-6px) !important;
+  filter: drop-shadow(0 4px 10px rgba(139, 92, 246, 0.5)) !important;
+}
+
+.reaction-emojis-panel {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(139, 92, 246, 0.25) !important;
+}
+
+/* 3. Voice Player Dynamic Soundwave Ripples */
+.waveform-sim.playing .waveform-bar.active {
+  animation: pulseAudioBar 0.8s ease-in-out infinite alternate;
+  background: var(--primary-hover) !important;
+  box-shadow: 0 0 4px var(--primary-glow);
+}
+
+.waveform-sim.playing .waveform-bar.active:nth-child(2n) {
+  animation-delay: 0.12s;
+}
+
+.waveform-sim.playing .waveform-bar.active:nth-child(3n) {
+  animation-delay: 0.24s;
+}
+
+.waveform-sim.playing .waveform-bar.active:nth-child(4n) {
+  animation-delay: 0.36s;
+}
+
+.waveform-sim.playing .waveform-bar.active:nth-child(5n) {
+  animation-delay: 0.48s;
+}
+
+@keyframes pulseAudioBar {
+  0% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(1.5);
+  }
+}
+
 
 

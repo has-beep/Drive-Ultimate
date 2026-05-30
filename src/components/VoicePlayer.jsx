@@ -77,7 +77,7 @@ export default function VoicePlayer({ audioUrl, duration }) {
         {isPlaying ? <Pause size={14} fill="white" /> : <Play size={14} fill="white" style={{ marginLeft: "2px" }} />}
       </button>
 
-      <div className="waveform-sim">
+      <div className={`waveform-sim ${isPlaying ? "playing" : ""}`}>
         {barHeights.map((height, idx) => {
           const isActive = progress > (idx / barHeights.length) * 100;
           return (

@@ -9,7 +9,7 @@ import VoicePlayer from "./components/VoicePlayer";
 import VoiceRecorder from "./components/VoiceRecorder";
 import AdminPanel from "./components/AdminPanel";
 import { 
-  Heart, MessageSquare, Share2, Send, Image as ImageIcon, Sparkles, LogOut, Settings, Play, ArrowLeft, ArrowRight, X, ShieldAlert, Folder, ChevronLeft, Trash2, Smile, Check, Copy, ExternalLink 
+  Heart, MessageSquare, Share2, Send, Image as ImageIcon, Sparkles, LogOut, Settings, Play, ArrowLeft, ArrowRight, X, ShieldAlert, Folder, ChevronLeft, Trash2, Smile, Check, Copy, ExternalLink, Maximize2, Minimize2 
 } from "lucide-react";
 import "./App.css";
 
@@ -122,6 +122,7 @@ export default function App() {
   const [sortBy, setSortBy] = useState("name-asc");
   const [isPresentationMode, setIsPresentationMode] = useState(false);
   const [playingVoiceCommentId, setPlayingVoiceCommentId] = useState(null);
+  const [isCinemaMode, setIsCinemaMode] = useState(false);
   
   // New Emote, GIF and Share UI states
   const [showReactionPanelPhotoId, setShowReactionPanelPhotoId] = useState(null);
@@ -1181,7 +1182,7 @@ export default function App() {
         const { totalCount: rxCount, grouped: rxGrouped, userReaction } = getPhotoReactionsInfo(currentPhoto.id);
         
         return (
-          <div className="lightbox animate-fade-in">
+          <div className={`lightbox animate-fade-in ${isCinemaMode ? "cinema-mode" : ""}`}>
             {/* Slideshow Progress Bar */}
             {isPresentationMode && (
               <div className="slideshow-progress-container">
@@ -1192,36 +1193,56 @@ export default function App() {
             {/* Main image block */}
             <div className="lightbox-main">
               {/* Close Lightbox */}
-              <button className="lightbox-close" onClick={() => { setSelectedPhotoId(null); setIsPresentationMode(false); }}>
+              <button className="lightbox-close" onClick={() => { setSelectedPhotoId(null); setIsPresentationMode(false); setIsCinemaMode(false); }}>
                 <X size={20} />
               </button>
 
-              {/* Presentation Mode Button */}
-              <button 
-                className="btn"
-                style={{ 
-                  position: "absolute", 
-                  top: "16px", 
-                  right: "16px", 
-                  zIndex: 10, 
-                  borderRadius: "30px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "8px 16px",
-                  background: isPresentationMode ? "var(--accent-pink)" : "rgba(255,255,255,0.1)",
-                  color: "white",
-                  border: "none",
-                  fontSize: "13px",
-                  fontWeight: "600",
-                  boxShadow: isPresentationMode ? "0 0 15px var(--accent-pink-glow)" : "none",
-                  cursor: "pointer"
-                }}
-                onClick={() => setIsPresentationMode(!isPresentationMode)}
-              >
-                <Play size={14} fill="white" />
-                {isPresentationMode ? "Stop Slideshow" : "Slideshow (Play Audio)"}
-              </button>
+              {/* Top-Right Control Toolbar */}
+              <div style={{ position: "absolute", top: "16px", right: "16px", zIndex: 10, display: "flex", gap: "10px" }}>
+                <button 
+                  className="btn"
+                  style={{ 
+                    borderRadius: "30px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "8px 16px",
+                    background: isPresentationMode ? "var(--accent-pink)" : "rgba(255,255,255,0.1)",
+                    color: "white",
+                    border: "none",
+                    fontSize: "13px",
+                    fontWeight: "600",
+                    boxShadow: isPresentationMode ? "0 0 15px var(--accent-pink-glow)" : "none",
+                    cursor: "pointer"
+                  }}
+                  onClick={() => setIsPresentationMode(!isPresentationMode)}
+                >
+                  <Play size={14} fill="white" />
+                  {isPresentationMode ? "Stop Slideshow" : "Slideshow (Play Audio)"}
+                </button>
+
+                <button 
+                  className="btn"
+                  style={{ 
+                    borderRadius: "30px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "8px 16px",
+                    background: isCinemaMode ? "var(--primary)" : "rgba(255,255,255,0.1)",
+                    color: "white",
+                    border: "none",
+                    fontSize: "13px",
+                    fontWeight: "600",
+                    boxShadow: isCinemaMode ? "0 0 15px var(--primary-glow)" : "none",
+                    cursor: "pointer"
+                  }}
+                  onClick={() => setIsCinemaMode(!isCinemaMode)}
+                >
+                  {isCinemaMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                  {isCinemaMode ? "Show Sidebar" : "Cinema Mode"}
+                </button>
+              </div>
 
               {/* Presentation HUD overlay */}
               {isPresentationMode && (
